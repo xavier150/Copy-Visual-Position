@@ -1,76 +1,72 @@
-# ====================== BEGIN GPL LICENSE BLOCK ============================
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
-#  GNU General Public License for more details.
-#
-#  You should have received a copy of the GNU General Public License
-#  along with this program.	 If not, see <http://www.gnu.org/licenses/>.
-#  All rights reserved.
-#
-# ======================= END GPL LICENSE BLOCK =============================
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # ----------------------------------------------
 #  BBPL -> BleuRaven Blender Python Library
-#  BleuRaven.fr
-#  XavierLoux.com
+#  https://github.com/xavier150/BBPL
 # ----------------------------------------------
 
 import bpy
-import os
 import webbrowser
+from typing import Set, TYPE_CHECKING
 from . import utils
 
 
-def create_operator_class():
-    # Create an custom class ussing addon name for avoid name collision.
-    
-    class CustomOpenTargetWebPage_Operator(bpy.types.Operator):
-        bl_label = "Documentation"
-        bl_idname = utils.get_open_target_web_page_idname()
-        bl_description = "Click for open URL."
-        url: bpy.props.StringProperty(default="https://github.com/xavier150/BleuRavenBlenderPythonLibrary")
 
-        def execute(self, context):
-            # Check if the URL starts with http:// or https://
-            if self.url.startswith("http://") or self.url.startswith("https://"):
-                webbrowser.open(self.url)
-                return {'FINISHED'}
-            else:
-                self.report({'WARNING'}, "Invalid URL. Only HTTP and HTTPS URLs are allowed.")
-                return {'CANCELLED'}
+class CustomOpenTargetWebPage_Operator(bpy.types.Operator):
+    bl_label = "Documentation"
+    bl_idname = utils.get_open_target_web_page_idname()
+    bl_description = "Click for open URL."
+    url: bpy.props.StringProperty(default="https://github.com/xavier150/BleuRavenBlenderPythonLibrary")  # type: ignore
 
+    if TYPE_CHECKING:
+        url: str
+
+    def execute(self, context: bpy.types.Context) -> Set[str]:  # type: ignore
+        # Check if the URL starts with http:// or https://
+        if self.url.startswith("http://") or self.url.startswith("https://"):
+            webbrowser.open(self.url)
+            return {'FINISHED'}
+        else:
+            self.report({'WARNING'}, "Invalid URL. Only HTTP and HTTPS URLs are allowed.")
+            return {'CANCELLED'}
+
+def create_doc_operator_class():
+    # Create a custom class using addon name to avoid name collision.
     CustomOpenTargetWebPage_Operator.__name__ = utils.get_open_target_web_page_class_name()
     return CustomOpenTargetWebPage_Operator
 
+# ----------------- Register ----------------
 
-BBPL_OT_OpenTargetWebPage = create_operator_class()
+BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS = None
+
+def init_doc_button():
+    global BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS
+    if BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS is None:
+        BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS = create_doc_operator_class()
+
+
+init_doc_button()
 
 classes = (
 )
 
-custom_classes = [
-    BBPL_OT_OpenTargetWebPage
-]
 
 
 def register():
     for cls in classes:
         bpy.utils.register_class(cls)
 
-    for cls in custom_classes:
-        bpy.utils.register_class(cls)
+    global BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS
+    if BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS:
+        bpy.utils.register_class(BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS)
 
 
 def unregister():
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
 
-    for cls in reversed(custom_classes):
-        bpy.utils.unregister_class(cls)
+    global BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS
+    if BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS:
+        bpy.utils.unregister_class(BBPL_OT_OpenTargetWebPage_CUSTOM_CLASS)

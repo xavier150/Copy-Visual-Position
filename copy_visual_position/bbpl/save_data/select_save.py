@@ -1,29 +1,14 @@
-# ====================== BEGIN GPL LICENSE BLOCK ============================
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
-#  GNU General Public License for more details.
-#
-#  You should have received a copy of the GNU General Public License
-#  along with this program.	 If not, see <http://www.gnu.org/licenses/>.
-#  All rights reserved.
-#
-# ======================= END GPL LICENSE BLOCK =============================
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # ----------------------------------------------
 #  BBPL -> BleuRaven Blender Python Library
-#  BleuRaven.fr
-#  XavierLoux.com
+#  https://github.com/xavier150/BBPL
 # ----------------------------------------------
 
 import bpy
-from typing import List
+from typing import List, Optional
 from .. import utils
 
 class UserSelectSave():
@@ -33,13 +18,13 @@ class UserSelectSave():
 
     def __init__(self):
         # Select
-        self.user_active = None
-        self.user_active_name = ""
+        self.user_active: Optional[bpy.types.Object] = None
+        self.user_active_name: Optional[str] = None
         self.user_selecteds: List[bpy.types.Object] = []
         self.user_selected_names: List[str] = []
 
         # Stats
-        self.user_mode = None
+        self.user_mode: Optional[str] = None
 
     def save_current_select(self):
         """
@@ -62,28 +47,34 @@ class UserSelectSave():
         """
 
         scene = bpy.context.scene
+        if scene is None:
+            return
+
         self.save_mode(use_names)
-        utils.safe_mode_set("OBJECT", bpy.ops.object)
-        bpy.ops.object.select_all(action='DESELECT')
+        utils.safe_mode_set("OBJECT", bpy.ops.object)  # type: ignore
+        for obj in bpy.context.selected_objects:
+            obj.select_set(False)
 
-        if use_names:
-            for obj in scene.objects:
-                if obj.name in self.user_selected_names:
-                    if obj.name in bpy.context.view_layer.objects:
-                        scene.objects.get(obj.name).select_set(True)  # Use the name because can be duplicated name
+        view_layer = bpy.context.view_layer
+        if view_layer:
+            if use_names:
+                for obj in scene.objects:
+                    if obj.name in self.user_selected_names:
+                            if obj.name in view_layer.objects:
+                                scene.objects.get(obj.name).select_set(True)  # Use the name because can be duplicated name  # type: ignore
 
-            if self.user_active_name != "":
-                if self.user_active_name in scene.objects:
-                    if self.user_active_name in bpy.context.view_layer.objects:
-                        bpy.context.view_layer.objects.active = scene.objects.get(self.user_active_name)
-        
-        
-        else:
-            for obj in scene.objects:  # Resets previous selected object if still exist
-                if obj in self.user_selecteds:
-                    obj.select_set(True)
+                if self.user_active_name:
+                    if self.user_active_name in scene.objects:
+                        if self.user_active_name in view_layer.objects:
+                            view_layer.objects.active = scene.objects.get(self.user_active_name)
+            
+            
+            else:
+                for obj in scene.objects:  # Resets previous selected object if still exist
+                    if obj in self.user_selecteds:
+                        obj.select_set(True)  # type: ignore
 
-            bpy.context.view_layer.objects.active = self.user_active
+                view_layer.objects.active = self.user_active
 
         self.reset_mode_at_save()
 
@@ -94,23 +85,29 @@ class UserSelectSave():
 
         user_active = self.get_user_active(use_names)
         if user_active:
-            if bpy.ops.object.mode_set.poll():
-                self.user_mode = user_active.mode  # Save current mode
+            if bpy.ops.object.mode_set.poll():  # type: ignore
+                self.user_mode = user_active.mode  # Save current mode  # type: ignore
 
     def reset_mode_at_save(self):
         """
         Reset user mode at the last save.
         """
         if self.user_mode:
-            utils.safe_mode_set(self.user_mode, bpy.ops.object)
+            utils.safe_mode_set(self.user_mode, bpy.ops.object)  # type: ignore
 
-    def get_user_active(self, use_names: bool = False):
+    def get_user_active(self, use_names: bool = False) -> Optional[bpy.types.Object]:
+
         scene = bpy.context.scene
+        if scene is None:
+            return None
+        
         if use_names:
-            if self.user_active_name != "":
-                if self.user_active_name in scene.objects:
-                    if self.user_active_name in bpy.context.view_layer.objects:
-                        return scene.objects.get(self.user_active_name)
+            view_layer = bpy.context.view_layer
+            if view_layer:
+                if self.user_active_name:
+                    if self.user_active_name in scene.objects:
+                        if self.user_active_name in view_layer.objects:
+                            return scene.objects.get(self.user_active_name)
             return None
         else:
             return self.user_active
