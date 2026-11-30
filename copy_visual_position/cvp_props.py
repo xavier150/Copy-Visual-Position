@@ -45,8 +45,15 @@ def register():
     for cls in classes:
         bpy.utils.register_class(cls)
 
+    bpy.types.Scene.cvp_use_clipboard = bpy.props.BoolProperty(
+        name="Use Clipboard",
+        description="Copy and paste packed positions using the system clipboard instead of the scene",
+        default=False,
+    )
 
 
 def unregister():
+    del bpy.types.Scene.cvp_use_clipboard
+
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

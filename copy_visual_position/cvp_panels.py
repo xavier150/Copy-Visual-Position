@@ -61,6 +61,7 @@ class CVP_PT_VisualPosePacked(bpy.types.Panel):  # Is Export panel
     def draw(self, context):
 
         layout = self.layout
+        layout.prop(context.scene, "cvp_use_clipboard")
         text = layout.row()
         text.label(text="Copy visual positions from select", icon='COPYDOWN')
         text.label(text="Paste visual positions to select", icon='PASTEDOWN')

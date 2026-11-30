@@ -29,6 +29,7 @@
 
 import bpy
 
+from .. import cvp_clipboard
 from .. import cvp_utils
 from . import cvp_packed_objs_utils
 
@@ -46,8 +47,16 @@ class CVP_OT_CopyVisualObjsPosButton(bpy.types.Operator):
 
     def execute(self, context):
         scene = bpy.context.scene
-        scene.CopiedObjects.clear()
         PosList = cvp_packed_objs_utils.GetVisualObjsPosPacked(bpy.context.selected_objects)
+        if scene.cvp_use_clipboard:
+            try:
+                cvp_clipboard.write(context.window_manager, "objects", PosList)
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+            return {'FINISHED'}
+
+        scene.CopiedObjects.clear()
         for pos in PosList:
             PosProp = scene.CopiedObjects.add()
             PosProp.elementName = pos[0]
@@ -64,9 +73,16 @@ class CVP_OT_PasteVisualObjsPosButton(bpy.types.Operator):
 
     def execute(self, context):
         scene = bpy.context.scene
-        PosList = []
-        for co in scene.CopiedObjects:
-            PosList.append((co.elementName, co.location, co.rotation, co.scale))
+        if scene.cvp_use_clipboard:
+            try:
+                PosList = cvp_clipboard.read(context.window_manager, "objects")
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+        else:
+            PosList = []
+            for co in scene.CopiedObjects:
+                PosList.append((co.elementName, co.location, co.rotation, co.scale))
         cvp_packed_objs_utils.SetVisualObjsPosPacked(bpy.context.selected_objects, PosList, True, True, True)
         return {'FINISHED'}
 

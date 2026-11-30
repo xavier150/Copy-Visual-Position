@@ -30,6 +30,8 @@
 import bmesh
 import bpy
 
+from .. import cvp_clipboard
+
 class SaveCopyVertLoc(bpy.types.PropertyGroup):
     id: bpy.props.IntProperty(name="Index")
     location: bpy.props.FloatVectorProperty(name="location")
@@ -42,7 +44,6 @@ class CVP_OT_CopyVisualVertsPosButton(bpy.types.Operator):
 
     def execute(self, context):
         scene = bpy.context.scene
-        scene.CopiedVertex.clear()
         PosList = []
         obj = bpy.context.edit_object
         me = obj.data
@@ -52,6 +53,15 @@ class CVP_OT_CopyVisualVertsPosButton(bpy.types.Operator):
                 # v.co.x = 0
                 ref = vert.index
                 PosList.append((ref, vert.co))
+        if scene.cvp_use_clipboard:
+            try:
+                cvp_clipboard.write(context.window_manager, "vertices", PosList)
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+            return {'FINISHED'}
+
+        scene.CopiedVertex.clear()
         for pos in PosList:
             id = pos[0]
             prop = scene.CopiedVertex.add()
@@ -67,16 +77,23 @@ class CVP_OT_PasteVisualVertsPosButton(bpy.types.Operator):
 
     def execute(self, context):
         scene = bpy.context.scene
-        PosList = []
+        if scene.cvp_use_clipboard:
+            try:
+                PosList = cvp_clipboard.read(context.window_manager, "vertices")
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+        else:
+            PosList = [(cb.id, cb.location) for cb in scene.CopiedVertex]
         obj = bpy.context.edit_object
         me = obj.data
         bm = bmesh.from_edit_mesh(me)
 
-        for cb in scene.CopiedVertex:
+        for vertex_id, location in PosList:
             for vert in bm.verts:
                 if vert.select:
-                    if vert.index == cb.id:
-                        vert.co = cb.location
+                    if vert.index == vertex_id:
+                        vert.co = location
         bmesh.update_edit_mesh(me)
         me.update()
         return {'FINISHED'}

@@ -36,6 +36,7 @@ if _was_registered:
     globals()["unregister"]()
 
 try:
+    from . import cvp_clipboard
     from . import cvp_utils
     from . import cvp_props
     from . import cvp_ui
@@ -45,6 +46,8 @@ try:
     from . import single_object
     from . import cvp_panels
 
+    if "cvp_clipboard" in locals():
+        importlib.reload(cvp_clipboard)
     if "cvp_utils" in locals():
         importlib.reload(cvp_utils)
     if "cvp_props" in locals():

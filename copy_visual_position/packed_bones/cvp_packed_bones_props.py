@@ -29,6 +29,7 @@
 
 import bpy
 
+from .. import cvp_clipboard
 from . import cvp_packed_bones_utils
 
 class SaveCopyBonePosition(bpy.types.PropertyGroup):
@@ -45,8 +46,16 @@ class CVP_OT_CopyVisualBonesPosButton(bpy.types.Operator):
 
     def execute(self, context):
         scene = bpy.context.scene
-        scene.CopiedBones.clear()
         PosList = cvp_packed_bones_utils.GetVisualBonesPosPacked(bpy.context.active_object, bpy.context.selected_pose_bones)
+        if scene.cvp_use_clipboard:
+            try:
+                cvp_clipboard.write(context.window_manager, "bones", PosList)
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+            return {'FINISHED'}
+
+        scene.CopiedBones.clear()
         for pos in PosList:
             PosProp = scene.CopiedBones.add()
             PosProp.elementName = pos[0]
@@ -63,9 +72,16 @@ class CVP_OT_PasteVisualBonesPosButton(bpy.types.Operator):
 
     def execute(self, context):
         scene = bpy.context.scene
-        PosList = []
-        for co in scene.CopiedBones:
-            PosList.append((co.elementName, co.location, co.rotation, co.scale))
+        if scene.cvp_use_clipboard:
+            try:
+                PosList = cvp_clipboard.read(context.window_manager, "bones")
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+        else:
+            PosList = []
+            for co in scene.CopiedBones:
+                PosList.append((co.elementName, co.location, co.rotation, co.scale))
         cvp_packed_bones_utils.SetVisualBonesPosPacked(bpy.context.active_object, bpy.context.selected_pose_bones, PosList, True, True, True)
         return {'FINISHED'}
 
