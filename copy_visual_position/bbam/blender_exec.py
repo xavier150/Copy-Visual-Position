@@ -1,38 +1,33 @@
-# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
+# ====================== BEGIN GPL LICENSE BLOCK ============================
 #
-# SPDX-License-Identifier: GPL-3.0-or-later
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.	 If not, see <http://www.gnu.org/licenses/>.
+#  All rights reserved.
+#
+# ======================= END GPL LICENSE BLOCK =============================
 
 # ----------------------------------------------
 #  BBAM -> BleuRaven Blender Addon Manager
 #  https://github.com/xavier150/BBAM
+#  BleuRaven.fr
+#  XavierLoux.com
 # ----------------------------------------------
 
+import sys
 import re
 import subprocess
-from typing import Optional, List
-import sys
 
-# Compatibility fix for Python 3.7 - subprocess type annotations
-if sys.version_info >= (3, 8):
-    # Python 3.8+ supports subscriptable subprocess.CompletedProcess natively
-    pass
-else:
-    # Python 3.7 monkey patch
-    _original_completed_process = subprocess.CompletedProcess
-    
-    class CompletedProcess:
-        def __class_getitem__(cls, item):
-            return _original_completed_process
-    
-    # Only patch if not already done (avoid reload issues)
-    if not hasattr(subprocess.CompletedProcess, '__class_getitem__'):
-        subprocess.CompletedProcess = CompletedProcess
-
-def build_extension(
-    src: str,
-    dst: str,
-    blender_executable_path: str
-) -> subprocess.CompletedProcess[str]:
+def build_extension(src, dst, blender_executable_path):
     """
     Builds an extension using Blender's executable with specified source and destination paths.
 
@@ -44,22 +39,16 @@ def build_extension(
     Returns:
         subprocess.CompletedProcess: The result of the subprocess command execution.
     """
-    command: List[str] = [
+    command = [
         blender_executable_path,
-        '--background',
-        '--factory-startup',
         '--command', 'extension', 'build',
         '--source-dir', src,
         '--output-filepath', dst,
     ]
-
-
     result = subprocess.run(command, capture_output=True, text=True)
     return result
 
-def get_build_file(
-    build_result: subprocess.CompletedProcess[str]
-) -> Optional[str]:
+def get_build_file(build_result):
     """
     Extracts the path of the created build file from the build result output.
 
@@ -74,10 +63,7 @@ def get_build_file(
         return match.group(1)
     return None
 
-def validate_extension(
-    path: str, 
-    blender_executable_path: str
-) -> subprocess.CompletedProcess[str]:
+def validate_extension(path, blender_executable_path):
     """
     Validates the built extension using Blender's executable.
 
@@ -87,11 +73,13 @@ def validate_extension(
     """
     validate_command = [
         blender_executable_path,
-        '--background',
-        '--factory-startup',
         '--command', 'extension', 'validate', 
         path,
     ]
-
     result = subprocess.run(validate_command, capture_output=True, text=True)
-    return result
+
+    # Output results for debugging purposes
+    if result.returncode == 0:
+        print("Validation successful.")
+    else:
+        print(f"Validation failed. Error: {result.stderr}", file=sys.stderr)

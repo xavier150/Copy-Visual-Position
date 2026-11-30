@@ -1,14 +1,29 @@
-# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
+# ====================== BEGIN GPL LICENSE BLOCK ============================
 #
-# SPDX-License-Identifier: GPL-3.0-or-later
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.	 If not, see <http://www.gnu.org/licenses/>.
+#  All rights reserved.
+#
+# ======================= END GPL LICENSE BLOCK =============================
 
 # ----------------------------------------------
 #  BBPL -> BleuRaven Blender Python Library
-#  https://github.com/xavier150/BBPL
+#  BleuRaven.fr
+#  XavierLoux.com
 # ----------------------------------------------
 
 import bpy
-from typing import List, Optional
+from typing import List, TYPE_CHECKING
 from . import select_save
 from .. import utils
 
@@ -26,33 +41,31 @@ class SavedObject():
             self.hide_select = obj.hide_select
             self.hide_viewport = obj.hide_viewport
 
-    def get_obj(self, use_names: bool = False)-> Optional[bpy.types.Object]:
-
+    def get_obj(self, use_names: bool = False)-> bpy.types.Object:  
         scene = bpy.context.scene  
-        if scene is None:
-            return None
-
         if use_names:
             if self.name != "":
                 if self.name in scene.objects:
-                    if bpy.context.view_layer:
-                        if self.name in bpy.context.view_layer.objects:
-                            return scene.objects[self.name]
+                    if self.name in bpy.context.view_layer.objects:
+                        return scene.objects[self.name]
             return None
         else:
             return self.ref
+
+
+
 
 class SavedBones():
     """
     Saved data from a blender armature bone.
     """
 
-    def __init__(self, bone: bpy.types.Bone):
+    def __init__(self, bone):
         if bone:
             self.name = bone.name
-            if bpy.app.version < (5, 0, 0):
-                self.select = bone.select
+            self.select = bone.select
             self.hide = bone.hide
+
 
 class SavedCollection():
     """
@@ -66,7 +79,7 @@ class SavedCollection():
             self.hide_select = col.hide_select
             self.hide_viewport = col.hide_viewport
 
-    def get_col(self, use_names: bool = False)-> Optional[bpy.types.Collection]:
+    def get_col(self, use_names: bool = False)-> bpy.types.Collection: 
         if use_names:
             if self.name != "":
                 if self.name in bpy.data.collections:
@@ -87,6 +100,7 @@ class SavedViewLayerChildren():
             self.exclude = child_col.exclude
             self.hide_viewport = child_col.hide_viewport
 
+
 class UserSceneSave():
     """
     Manager for saving and resetting the user scene.
@@ -96,8 +110,8 @@ class UserSceneSave():
         # Select
         self.user_select_class = select_save.UserSelectSave()
 
-        self.user_bone_active: Optional[bpy.types.Bone] = None
-        self.user_bone_active_name: Optional[str] = None
+        self.user_bone_active = None
+        self.user_bone_active_name = ""
 
         # Stats
         self.user_mode = None
@@ -117,17 +131,15 @@ class UserSceneSave():
         """
         # Save data (This can take time)
         scene = bpy.context.scene
-        if scene is None:
-            return
 
         # Select
         self.user_select_class.save_current_select()
 
         # Stats
         if self.user_select_class.user_active:
-            if bpy.ops.object.mode_set.poll():  # type: ignore
+            if bpy.ops.object.mode_set.poll():
                 self.user_mode = self.user_select_class.user_active.mode  # Save current mode
-        self.use_simplify = scene.render.use_simplify
+        self.use_simplify = bpy.context.scene.render.use_simplify
 
         # Data
         for obj in scene.objects:
@@ -145,7 +157,7 @@ class UserSceneSave():
 
         # Data for armature
         if self.user_select_class.user_active:
-            if isinstance(self.user_select_class.user_active.data, bpy.types.Armature):
+            if self.user_select_class.user_active.type == "ARMATURE":
                 if self.user_select_class.user_active.data.bones.active:
                     self.user_bone_active = self.user_select_class.user_active.data.bones.active
                     self.user_bone_active_name = self.user_select_class.user_active.data.bones.active.name
@@ -167,39 +179,34 @@ class UserSceneSave():
         if len(self.object_bones) > 0:
             user_active = self.user_select_class.get_user_active(use_names)
             if user_active:
-                if bpy.ops.object.mode_set.poll():  # type: ignore
+                if bpy.ops.object.mode_set.poll():
                     if user_active.mode == "POSE":
                         bpy.ops.pose.select_all(action='DESELECT')
-                        if bpy.app.version < (5, 0, 0):
-                            for bone in self.object_bones:
-                                if bone.select:
-                                    if bone.name in user_active.data.bones:  # type: ignore
-                                        user_active.data.bones[bone.name].select = True  # type: ignore
+                        for bone in self.object_bones:
+                            if bone.select:
+                                if bone.name in user_active.data.bones:
+                                    user_active.data.bones[bone.name].select = True
 
                         if self.user_bone_active_name is not None:
-                            if self.user_bone_active_name in user_active.data.bones:  # type: ignore
-                                new_active = user_active.data.bones[self.user_bone_active_name]  # type: ignore
-                                user_active.data.bones.active = new_active  # type: ignore
+                            if self.user_bone_active_name in user_active.data.bones:
+                                new_active = user_active.data.bones[self.user_bone_active_name]
+                                user_active.data.bones.active = new_active
 
     def reset_mode_at_save(self):
         """
         Reset the user mode at the last save.
         """
         if self.user_mode:
-            utils.safe_mode_set(self.user_mode, bpy.ops.object)  # type: ignore
+            utils.safe_mode_set(self.user_mode, bpy.ops.object)
 
-    def reset_scene_at_save(self, print_removed_items: bool = False, use_names: bool = False):
+    def reset_scene_at_save(self, print_removed_items = False, use_names: bool = False):
         """
         Reset the user scene to at the last save.
         """
-
         scene = bpy.context.scene
-        if scene is None:
-            return
-        
         self.reset_mode_at_save()
 
-        scene.render.use_simplify = self.use_simplify
+        bpy.context.scene.render.use_simplify = self.use_simplify
 
         # Reset hide and select
         for obj in self.objects:
@@ -239,7 +246,7 @@ class UserSceneSave():
         for vlayer in scene.view_layers:
             layer_collections = utils.get_layer_collections_recursive(vlayer.layer_collection)
 
-            def get_layer_collection_in_list(name: str, collections: List[bpy.types.LayerCollection]) -> Optional[bpy.types.LayerCollection]:
+            def get_layer_collection_in_list(name, collections) -> bpy.types.LayerCollection:
                 for layer_collection in collections:
                     if layer_collection.name == name:
                         return layer_collection

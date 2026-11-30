@@ -1,14 +1,30 @@
-# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
+# ====================== BEGIN GPL LICENSE BLOCK ============================
 #
-# SPDX-License-Identifier: GPL-3.0-or-later
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.	 If not, see <http://www.gnu.org/licenses/>.
+#  All rights reserved.
+#
+# ======================= END GPL LICENSE BLOCK =============================
 
 # ----------------------------------------------
 #  BPL -> BleuRaven Python Library
 #  https://github.com/xavier150/BPL
+#  BleuRaven.fr
+#  XavierLoux.com
 # ----------------------------------------------
 
 
-def next_power_of_two(n: int) -> int:
+def next_power_of_two(n):
     """
     Computes the next power of two that is greater than or equal to n.
 
@@ -30,7 +46,7 @@ def next_power_of_two(n: int) -> int:
     return n << 1
 
 
-def previous_power_of_two(n: int) -> int:
+def previous_power_of_two(n):
     """
     Computes the previous power of two that is less than or equal to n.
 
@@ -48,7 +64,7 @@ def previous_power_of_two(n: int) -> int:
     return n
 
 
-def nearest_power_of_two(value: int) -> int:
+def nearest_power_of_two(value):
     """
     Computes the nearest power of two to the given value.
 

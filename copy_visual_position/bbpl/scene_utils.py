@@ -1,30 +1,37 @@
-# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
+# ====================== BEGIN GPL LICENSE BLOCK ============================
 #
-# SPDX-License-Identifier: GPL-3.0-or-later
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.	 If not, see <http://www.gnu.org/licenses/>.
+#  All rights reserved.
+#
+# ======================= END GPL LICENSE BLOCK =============================
 
 # ----------------------------------------------
 #  BBPL -> BleuRaven Blender Python Library
-#  https://github.com/xavier150/BBPL
+#  BleuRaven.fr
+#  XavierLoux.com
 # ----------------------------------------------
 
-from typing import Dict, Any
 import bpy
-
 
 def get_use_local_view():
     """
-    Check if the user uses local view in an area
+    Check if the user use local view in an area
     """
-    context = bpy.context
-    screen = context.screen
-    if screen is None:
-        return
-
-    areas = screen.areas
+    areas = bpy.context.screen.areas
     for area in areas:
-        if area.type == 'VIEW_3D':  # type: ignore
-            # Check if using local view
-            if area.spaces.active.local_view:  # type: ignore
+        if area.type == 'VIEW_3D':
+            if area.spaces.active.local_view:  # Check if using local view
                 return True
     return False
 
@@ -37,33 +44,25 @@ def move_to_global_view():
     Blender 3.6 and older -> Set localview with custom context override
     """
     context = bpy.context
-    screen = context.screen
-    if screen is None:
-        return
-
-    
-    areas = screen.areas
+    areas = context.screen.areas
     for area in areas:
-        if area.type == 'VIEW_3D':  # type: ignore
-            # Check if using local view
-            if area.spaces.active.local_view:  # type: ignore
+        if area.type == 'VIEW_3D':
+            if area.spaces.active.local_view:  # Check if using local view
                 for region in area.regions:
-                    if region.type == 'WINDOW':  # type: ignore
+                    if region.type == 'WINDOW':
                         # Override context and switch to global view
                         
                         if bpy.app.version >= (4, 0, 0):
-                            with context.temp_override(area=area, region=region):  # type: ignore
-                                # switch to global view
-                                bpy.ops.view3d.localview()  # type: ignore
+                            with context.temp_override(area=area, region=region):
+                                bpy.ops.view3d.localview() #switch to global view
                         else:
-                            override_context: Dict[str, Any] = context.copy()  # type: ignore
+                            override_context = context.copy()
                             override_context['area'] = area
                             override_context['region'] = region
-                            # switch to global view
-                            bpy.ops.view3d.localview(override_context)  # type: ignore
+                            bpy.ops.view3d.localview(override_context) #switch to global view
 
 
-def move_to_local_view():
+def move_to_local_view(local_view_areas):
     """
     Move from global view to local view in the specified local view areas.
     """
@@ -78,11 +77,7 @@ def is_tweak_mode():
     Returns:
         bool: True if the scene is in tweak mode, False otherwise.
     """
-    scene = bpy.context.scene
-    if scene is None:
-        return
-    
-    return scene.is_nla_tweakmode
+    return bpy.context.scene.is_nla_tweakmode
 
 
 def enter_tweak_mode():
