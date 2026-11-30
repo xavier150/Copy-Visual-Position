@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -62,9 +62,9 @@ def remove_folder_tree(folder: str) -> None:
     Returns:
         None
     """
-    dirig_prefixath = pathlib.Path(folder)
-    if dirig_prefixath.exists() and dirig_prefixath.is_dir():
-        shutil.rmtree(dirig_prefixath, ignore_errors=True)
+    dir_path = pathlib.Path(folder)
+    if dir_path.exists() and dir_path.is_dir():
+        shutil.rmtree(dir_path, ignore_errors=True)
 
 
 def get_childs(obj: bpy.types.Object) -> List[bpy.types.Object]:
@@ -289,8 +289,12 @@ def set_windows_clipboard(text: str):
     Returns:
         None
     """
-    bpy.context.window_manager.clipboard = text # type: ignore
-    # bpy.context.window_manager.clipboard.encode('utf8')
+    wm = bpy.context.window_manager
+    if not wm:
+        raise RuntimeError("No window manager found in context.")
+    
+    wm.clipboard = text
+    # wm.clipboard.encode('utf8')
 
 def get_obj_childs(obj: bpy.types.Object) -> List[bpy.types.Object]:
     # Get all direct childs of a object

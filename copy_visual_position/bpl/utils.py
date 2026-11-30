@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -38,7 +38,7 @@ class CounterTimer():
 
     def get_str_time(self) -> str:
         """
-        Get the elapsed str time since the timer started.
+        Get the elapsed time as a string since the timer started.
 
         Returns:
             str: Elapsed time formatted as a string.

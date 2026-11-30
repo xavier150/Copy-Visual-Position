@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -125,12 +125,15 @@ class BBAM_AddonManifest:
         return f"{self.addon_version[0]}.{self.addon_version[1]}.{self.addon_version[2]}"
 
 class BBAM_GenerateMethod(Enum):
-    EXTENTION_COMMAND = "EXTENTION_COMMAND"
+    AUTO_DETECT = "AUTO_DETECT"
+    EXTENSION_COMMAND = "EXTENSION_COMMAND"
     SIMPLE_ZIP = "SIMPLE_ZIP"
 
     def get_as_string(self) -> str:
-        if self == BBAM_GenerateMethod.EXTENTION_COMMAND:
-            return "EXTENTION_COMMAND"
+        if self == BBAM_GenerateMethod.AUTO_DETECT:
+            return "AUTO_DETECT"
+        elif self == BBAM_GenerateMethod.EXTENSION_COMMAND:
+            return "EXTENSION_COMMAND"
         elif self == BBAM_GenerateMethod.SIMPLE_ZIP:
             return "SIMPLE_ZIP"
         else:
@@ -138,19 +141,21 @@ class BBAM_GenerateMethod(Enum):
         
     @staticmethod
     def get_from_string(value: str) -> 'BBAM_GenerateMethod':
-        if value == "EXTENTION_COMMAND":
-            return BBAM_GenerateMethod.EXTENTION_COMMAND
+        if value == "AUTO_DETECT":
+            return BBAM_GenerateMethod.AUTO_DETECT
+        elif value == "EXTENSION_COMMAND":
+            return BBAM_GenerateMethod.EXTENSION_COMMAND
         elif value == "SIMPLE_ZIP":
             return BBAM_GenerateMethod.SIMPLE_ZIP
         else:
             print(f"Error: Unknown generate method '{value}' in manifest.")
-            return BBAM_GenerateMethod.EXTENTION_COMMAND
+            return BBAM_GenerateMethod.AUTO_DETECT
 
 class BBAM_AddonBuild:
 
     def __init__(self, build_id: str) -> None:
         self.build_id: str = build_id
-        self.generate_method: BBAM_GenerateMethod = BBAM_GenerateMethod.EXTENTION_COMMAND
+        self.generate_method: BBAM_GenerateMethod = BBAM_GenerateMethod.AUTO_DETECT
         
         # Use "LATEST" at  Tuple[1] to indicate the latest version.
         self.auto_install_range: Tuple[List[int], Union[List[int], str]] = ([0, 0, 0], [0, 0, 0])
@@ -162,20 +167,26 @@ class BBAM_AddonBuild:
         self.exclude_paths: List[str] = []
         self.include_paths: List[str] = []
         self.hard_modifications: Dict[str, Any] = {}  # For hard modifications in python files
+        self.use_license_validation: bool = False
+        self.license_validation_exclude_paths: List[str] = []
 
         # Minimum supported Blender version - use at least version 4.2.0
         self.blender_version_min: List[int] = [4, 2, 0]
 
     def set_from_dict(self, data: Dict[str, Any]) -> bool:
         # Check
-        required_keys = ["generate_method", "auto_install_range", "naming", "module", "pkg_id"]
+        required_keys = ["auto_install_range", "naming", "module", "pkg_id"]
         for key in required_keys:
             if key not in data:
                 print(f"Error: '{key}' key not found in the provided data.")
                 return False
+            
+        # Deprecated check
+        if "generate_method" in data:
+            print("Warning: 'generate_method' key is deprecated. BBAM now automatically detects the generate method. You can use 'forced_generate_method' instead if you want to force a specific method.")
+
 
         # Update required fields
-        self.generate_method = BBAM_GenerateMethod.get_from_string(data["generate_method"])
         self.auto_install_range = (data["auto_install_range"][0], data["auto_install_range"][1])
         
         self.naming = data["naming"]
@@ -183,9 +194,16 @@ class BBAM_AddonBuild:
         self.pkg_id = data["pkg_id"]
 
         # Optional fields
+        if "forced_generate_method" in data:
+            self.generate_method = BBAM_GenerateMethod.get_from_string(data["forced_generate_method"])
         self.exclude_paths = data.get("exclude_paths", [])
         self.include_paths = data.get("include_paths", [])
         self.hard_modifications = data.get("hard_modifications", {})
+        self.use_license_validation = data.get("use_license_validation", False)
+        self.license_validation_exclude_paths = data.get(
+            "license_validation_exclude_paths",
+            [],
+        )
         self.blender_version_min = data.get("blender_version_min", [4, 2, 0])
 
         return True

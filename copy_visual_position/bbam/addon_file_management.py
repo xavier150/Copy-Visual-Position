@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -16,8 +16,8 @@ from . import manifest_generate
 from . import bl_info_generate
 from . import config
 from . import blender_exec
-from .bbam_addon_config.bbam_addon_config_type import BBAM_AddonConfig, BBAM_AddonBuild, BBAM_GenerateMethod
-
+from .bbam_addon_config.bbam_addon_config_type import BBAM_AddonConfig, BBAM_AddonBuild
+from . import utils
 
 def copy_addon_folder(
     src: str,
@@ -95,31 +95,39 @@ def generate_addon_files(
     build_config: BBAM_AddonBuild,
     show_debug: bool = True
 ) -> None:
-    generate_method = build_config.generate_method
-    if generate_method == BBAM_GenerateMethod.EXTENTION_COMMAND:
+    
+    generate_using_extension_command = utils.get_generate_using_extension_command(build_config.generate_method, build_config.blender_version_min)
+
+    if generate_using_extension_command:
         new_manifest = manifest_generate.generate_new_manifest(addon_config, build_config)
         manifest_generate.save_addon_manifest(addon_path, new_manifest, show_debug)
-    elif generate_method == BBAM_GenerateMethod.SIMPLE_ZIP:
+    else:
         new_manifest = bl_info_generate.generate_new_bl_info(addon_config, build_config)
         bl_info_generate.update_file_bl_info(addon_path, new_manifest, show_debug)
 
     # Apply hard modifications in python files
     if build_config.hard_modifications:
-        for root, dirs, files in os.walk(addon_path):
+        for root, _, files in os.walk(addon_path):
             for file in files:
                 if file.endswith('.py'):
                     file_path = os.path.join(root, file)
-                    with open(file_path, 'r') as f:
-                        content = f.read()
-                    
-                    for modification_key in build_config.hard_modifications:
-                        if modification_key == "replace":
-                            for modification in build_config.hard_modifications[modification_key]:
-                                content = content.replace(modification["search"], modification["replace"])
 
-                    with open(file_path, 'w') as f:
-                        f.write(content)
-    
+                    try:
+                        with open(file_path, 'r', encoding='utf-8') as f:
+                            content = f.read()
+                        
+                        for modification_key in build_config.hard_modifications:
+                            if modification_key == "replace":
+                                for modification in build_config.hard_modifications[modification_key]:
+                                    content = content.replace(modification["search"], modification["replace"])
+
+                        with open(file_path, 'w', encoding='utf-8') as f:
+                            f.write(content)
+                    except Exception as e:
+                        text = f"Error applying hard modifications to {file_path}: {e}"
+                        red_text = f"\033[31m{text}\033[0m"
+                        print(red_text, file=sys.stderr)
+
 
 def get_zip_output_filename(
     addon_path: str, 
@@ -148,21 +156,23 @@ def zip_addon_folder(
     Creates a ZIP archive of the addon folder, either through Blender's extension command
     or by using a simple ZIP method.
     """
-    generate_method = build_config.generate_method
+    generate_using_extension_command = utils.get_generate_using_extension_command(build_config.generate_method, build_config.blender_version_min)
 
     # Define output file path and ensure the output directory exists
     output_filepath = get_zip_output_filename(addon_path, addon_config, build_config)
     output_dir = os.path.dirname(output_filepath)
     os.makedirs(output_dir, exist_ok=True)
 
+
+
     # Run addon zip process based on the specified generation method
-    if generate_method == BBAM_GenerateMethod.EXTENTION_COMMAND:
+    if generate_using_extension_command:
         print("Start build with extension command")
         result = blender_exec.build_extension(src, output_filepath, blender_executable_path)
         if result.returncode == 0:
             created_filename = blender_exec.get_build_file(result)
             if created_filename:
-                print(f"EXTENTION_COMMAND created successfully at {created_filename}")
+                print(f"EXTENSION_COMMAND created successfully at {created_filename}")
                 return created_filename
             else:
                 print("Error: No created filename found in the result of the extension command.")
@@ -173,7 +183,7 @@ def zip_addon_folder(
             print(result.stderr, file=sys.stderr)
             return None
 
-    elif generate_method == BBAM_GenerateMethod.SIMPLE_ZIP:
+    else:
         print("Start creating simple ZIP file with root folder using shutil")
 
         # Specify the root folder name inside the ZIP file
@@ -200,10 +210,11 @@ def validate_zip_file(
     """
     Validates the generated ZIP file
     """
-    generate_method = build_config.generate_method
+    generate_using_extension_command = utils.get_generate_using_extension_command(build_config.generate_method, build_config.blender_version_min)
+
 
         # Run addon zip process based on the specified generation method
-    if generate_method == BBAM_GenerateMethod.EXTENTION_COMMAND:
+    if generate_using_extension_command:
         print("Start validate with extension command")
         result = blender_exec.validate_extension(zip_file, blender_executable_path)
         if result.returncode == 0:
@@ -215,7 +226,7 @@ def validate_zip_file(
             print(result.stderr, file=sys.stderr)
             return False
 
-    elif generate_method == BBAM_GenerateMethod.SIMPLE_ZIP:
+    else:
         print("No validation needed for SIMPLE_ZIP method.")
         return True
     

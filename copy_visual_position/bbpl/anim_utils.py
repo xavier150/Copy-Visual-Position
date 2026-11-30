@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -85,7 +85,7 @@ class ProxyCopy_NLATrack:
             self.mute = nla_track.mute
             self.name = nla_track.name
             self.select = nla_track.select
-            self.strips = []
+            self.strips: List[ProxyCopy_NlaStrip] = []
             for strip in nla_track.strips:
                 self.strips.append(ProxyCopy_NlaStrip(strip))
 
@@ -107,9 +107,19 @@ class ProxyCopy_NLATrack:
             nla_track.name = self.name
             nla_track.select = self.select
             for strip in self.strips:
-                if strip.action:
-                    new_strip = nla_track.strips.new(strip.name, int(strip.frame_start), strip.action)
+                action = strip.action
+                temporary_action = None
+                if action is None and strip.type == 'CLIP':
+                    # Blender requires an action to create a clip, even if it is later cleared.
+                    temporary_action = bpy.data.actions.new("NLA temporary action")
+                    action = temporary_action
+                if action is not None:
+                    new_strip = nla_track.strips.new(strip.name, int(strip.frame_start), action)
                     strip.paste_data_on(new_strip)
+                    if temporary_action is not None:
+                        new_strip.action = None
+                        bpy.data.actions.remove(temporary_action)
+                        new_strip.name = strip.name
 
 
 class ProxyCopy_NlaStrip:
@@ -162,7 +172,7 @@ class ProxyCopy_NlaStrip:
         nla_strip.influence = 0.5
         
         # I don't know why but when I set use_animated_influence or influence 
-        # it automaticaly add a key in the curve...
+        # it automatically adds a key in the curve...
         # This is why I override and not do a simple paste
         nla_strip.use_animated_influence = self.use_animated_influence
         for fcurve in self.fcurves:
@@ -560,7 +570,7 @@ class ProxyCopy_Constraint:
     It is used to safely copy Blender PoseBoneConstraints.
     """
 
-    def __init__(self, constraint):
+    def __init__(self, constraint: bpy.types.Constraint):
         """
         Initializes the ProxyCopy_Constraint object.
 

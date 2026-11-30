@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: Xavier Loux (BleuRaven)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -14,7 +14,7 @@ from . import types
 
 
 def add_ui_accordion(name: str=""):
-    return bpy.props.PointerProperty(type=types.get_layout_accordion_class(), name=name)
+    return bpy.props.PointerProperty(type=types.get_layout_accordion_class(), name=name)  # type: ignore
 
 def get_accordion(data: typing.Any, property: str) -> Optional[types.CustomAccordionUI_PropertyGroup]:
     prop = getattr(data, property, None)
