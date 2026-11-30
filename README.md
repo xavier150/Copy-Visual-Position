@@ -1,7 +1,7 @@
 # Copy Visual Position
 The addon **Copy Visual Position** allows you to easily copy/paste the visual position of several elements in the scene, such as Objects, Bones, or Vertices, to another element in Edit Mode.
 
-![image](https://github.com/user-attachments/assets/344d17d1-20a9-4c60-9642-de8b20fd1361)
+![Addon Screenshot](https://github.com/xavier150/Copy-Visual-Position/wiki/images/addon_screenshot.webp)
 
 
 Video: [https://youtu.be/ErvI4cq4k1c](https://youtu.be/ErvI4cq4k1c)  (OLD)
@@ -24,3 +24,10 @@ There are two panels:
 # Documentation
 - [Home](https://github.com/xavier150/Copy-Visual-Position/wiki)
 - [Release-Logs](https://github.com/xavier150/Copy-Visual-Position/wiki/Release‐Logs)
+
+## Additional Notes
+
+You can join my Discord server for more information or if you need help.  
+
+Discord [<img src="https://github.com/xavier150/Copy-Visual-Position/wiki/images/socials/discord_symbol_blurple.png" alt="Discord Icon" width="auto" height="12">](https://discord.gg/XuYeGCFtxa) ->
+[BleuRaven side projects](https://discord.gg/XuYeGCFtxa)  
