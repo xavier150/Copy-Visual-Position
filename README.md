@@ -15,6 +15,10 @@ There are two panels:
 - **Packed**: This allows you to copy and paste the visual transforms of several objects.  
   This can be very useful in animation for IK/FK switching or to move a parent object without moving the children.  
   *(Due to the hierarchy of certain objects, it may sometimes be necessary to click the paste button multiple times.)*
+  Enable **Use Clipboard** in both files to transfer packed positions between Blender files or instances.
+  Objects and bones are matched by name; vertices are matched by index. The clipboard stores one
+  copied type at a time, and copying other content replaces it. With the option disabled, positions
+  remain stored in the scene as before.
 
 
 # Documentation

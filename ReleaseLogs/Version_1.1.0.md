@@ -3,6 +3,7 @@ Release Logs: https://github.com/xavier150/Copy-Visual-Position/wiki/Release‐L
 
 ### Version 1.1.0
     
-- Update for Blender 5.3
-- Enable undo for paste operations on objects, bones and vertices
-- Improve registration, cleanup and development reloading
+- New: Update for Blender 5.3.
+- New: Enable undo for paste operations on objects, bones and vertices.
+- New: Add a Use Clipboard option to transfer packed positions between Blender files.
+- Change: Improve registration, cleanup and development reloading.
