@@ -4,3 +4,4 @@ Release Logs: https://github.com/xavier150/Copy-Visual-Position/wiki/Release‐L
 ### Version 1.0.0
 
 - Update Libs
+- Update for Blender 5.3
