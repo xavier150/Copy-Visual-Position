@@ -1,11 +1,25 @@
-# SPDX-FileCopyrightText: 2018-2025 Xavier Loux (BleuRaven)
+# SPDX-FileCopyrightText: 2024 Xavier Loux
+# SPDX-FileCopyrightText: 2013 Blender Foundation
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# ----------------------------------------------
-#  Copy Visual Position
-#  https://github.com/xavier150/Copy-Visual-Position
-# ----------------------------------------------
+# ====================== BEGIN GPL LICENSE BLOCK ============================
+#
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#  All rights reserved.
+#
+# ======================= END GPL LICENSE BLOCK =============================
 
 # ----------------------------------------------
 #  with this Addons you will be able to easily copy and paste the visual position of an object in your scene, this works also for Vertices in EditMode and also the chains of Bones in PoseMode
@@ -15,8 +29,9 @@
 
 import bpy
 import mathutils
-from . import cvp_single_object_utils
+
 from .. import cvp_utils
+from . import cvp_single_object_utils
 
 
 def draw_ui(layout: bpy.types.UILayout, context: bpy.types.Context):
@@ -129,6 +144,7 @@ class CVP_OT_PasteVisualObjLocButton(bpy.types.Operator):
     bl_label = "Paste loc"
     bl_idname = "object.paste_visual_location"
     bl_description = "Paste the visual location to active object"
+    bl_options = {'UNDO'}
 
     def execute(self, context):
         scene = bpy.context.scene
@@ -148,6 +164,7 @@ class CVP_OT_PasteVisualObjRotButton(bpy.types.Operator):
     bl_label = "Paste rot"
     bl_idname = "object.paste_visual_rotation"
     bl_description = "Paste the visual rotation to active object"
+    bl_options = {'UNDO'}
 
     def execute(self, context):
         scene = bpy.context.scene
@@ -167,6 +184,7 @@ class CVP_OT_PasteObjScaleButton(bpy.types.Operator):
     bl_label = "Paste scale"
     bl_idname = "object.paste_scale"
     bl_description = "Paste the scale to active object"
+    bl_options = {'UNDO'}
 
     def execute(self, context):
         scene = bpy.context.scene
@@ -186,6 +204,7 @@ class CVP_OT_PasteVisualObjPosButton(bpy.types.Operator):
     bl_label = "Paste all"
     bl_idname = "object.paste_visual_all"
     bl_description = "Paste the visual position to active object"
+    bl_options = {'UNDO'}
 
     def execute(self, context):
         scene = bpy.context.scene
@@ -199,6 +218,10 @@ class CVP_OT_PasteVisualObjPosButton(bpy.types.Operator):
             bone = bpy.context.active_pose_bone
             cvp_utils.SetVisualBonePos(obj, bone, loc, rot, scale, True, True, True)
         return {'FINISHED'}
+
+# -------------------------------------------------------------------
+#   Register & Unregister
+# -------------------------------------------------------------------
 
 classes = (
     CVP_OT_CopyVisualObjLocButton,
